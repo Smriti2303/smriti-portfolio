@@ -16,3 +16,14 @@ assert.deepEqual([flow.source_rows,flow.output_rows,flow.verified,flow.issues.le
 const healthy=E.evaluate(DEMO_SAMPLE.healthy);
 assert.equal(healthy.issues.length,0);
 console.log('Browser engine assertions passed.');
+assert.throws(()=>E.parseCSV('ID,Name\n1,ab"cd'),/Unexpected quote/);
+assert.equal(E.parseCSV('ID,Name\n1,"a\nline"').rows[0].Name,'a\nline');
+const empty=E.validate({dataset:E.parseCSV('ID,Amount\n'),rules:[],baseline:[]});
+assert.equal(empty.ready,false);
+const malformed=E.validate({dataset:E.parseCSV('ID,Amount\n1,"1,2"\n2,"1,000"'),rules:[{column:'Amount',kind:'number'}]});
+assert.equal(malformed.accepted,1);assert.equal(malformed.rejected,1);
+const badDate=structuredClone(DEMO_SAMPLE.healthy);badDate.manifest.steps[0].start='2026-02-30T01:00:00Z';
+assert.notEqual(E.evaluate(badDate).verdict,'Matched records');
+assert.ok(E.csv([{x:' =SUM(1,2)'}],['x']).includes("' =SUM"));
+assert.ok(E.csv([{x:'-12.5'}],['x']).includes('"-12.5"'));
+console.log('Input edge cases passed.');

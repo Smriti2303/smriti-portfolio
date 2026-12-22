@@ -3,14 +3,14 @@
 "use strict";
 const str=v=>String(v??"");
 const count = xs => {const m=Object.create(null);for(const x of xs)m[x]=(m[x]||0)+1;return m};
-const numeric = v => {const s=str(v).trim().replace(/,/g,'');return s&&/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s)&&Number.isFinite(Number(s))?Number(s):null};
+const numeric = v => {let s=str(v).trim();if(s.includes(",")){if(!/^[+-]?(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d+)?$/.test(s))return null;s=s.replace(/,/g,"");}return s&&/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s)&&Number.isFinite(Number(s))?Number(s):null;};
 const err = s => {throw Error(s)};
 function parseCSV(text,name="uploaded.csv"){
  text=str(text).replace(/^\uFEFF/,'');if(text.length>8*1024*1024)err("CSV exceeds 8 MB.");
  let rows=[],r=[],cell="",quoted=false,after=false;
  for(let i=0;i<text.length;i++){let c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else{quoted=false;after=true;}}else cell+=c;continue;}
  if(after&&c!==','&&c!=='\n'&&c!=='\r')err("Invalid characters after quoted CSV field.");
- if(c==='"'&&cell===""){quoted=true;after=false;}else if(c===','){r.push(cell);cell="";after=false;}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;r.push(cell);rows.push(r);r=[];cell="";after=false;}else cell+=c;
+ if(c==='"'){if(cell!=="")err("Unexpected quote in unquoted CSV field.");quoted=true;after=false;}else if(c===','){r.push(cell);cell="";after=false;}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;r.push(cell);rows.push(r);r=[];cell="";after=false;}else cell+=c;
  }
  if(quoted)err("Unclosed CSV quote.");if(r.length||cell!==""||after){r.push(cell);rows.push(r);}
  if(!rows.length)err("CSV is empty.");const headers=rows.shift().map(x=>x.trim());
@@ -37,7 +37,7 @@ function validate(p){
  }
  let totals=null;if(column){if(!headers.includes(column))err("Unknown total column.");const agg=rs=>{const a=rs.map(r=>numeric(r[column])).filter(x=>x!==null);return {sum:a.reduce((n,x)=>n+x,0),numeric:a.length,non_numeric:rs.length-a.length}};const input=agg(clean),accepted=agg(accepted_rows),rejected=agg(rejected_rows);totals={column,input,accepted,rejected,balanced:Math.abs(input.sum-accepted.sum-rejected.sum)<=Math.max(1,Math.abs(input.sum))*1e-10};}
  const schema={missing:baseline.filter(h=>!headers.includes(h)),added:baseline.length?headers.filter(h=>!baseline.includes(h)):[]};
- return {name:d.name,headers,total:clean.length,accepted:accepted_rows.length,rejected:rejected_rows.length,trimmed_cells:trimmed,schema,errors,counts,accepted_rows,rejected_rows,totals,ready:!rejected_rows.length&&!schema.missing.length,rules};
+ return {name:d.name,headers,total:clean.length,accepted:accepted_rows.length,rejected:rejected_rows.length,trimmed_cells:trimmed,schema,errors,counts,accepted_rows,rejected_rows,totals,ready:clean.length>0&&!rejected_rows.length&&!schema.missing.length,rules};
 }
 function diff(old,now){
  const a=old.split(/\r?\n/),b=now.split(/\r?\n/);if(a.length>300||b.length>300)err("Browser preview supports up to 300 lines per document.");
@@ -58,11 +58,11 @@ function evaluate(p){
  const sc=count(a.map(x=>str(x[key]).trim())),oc=count(b.map(x=>str(x[key]).trim())),keys=[...new Set([...Object.keys(sc),...Object.keys(oc)])].sort();let issues=[],verified=0,missing=0,extra=0;
  for(const k of keys){let x=sc[k]||0,y=oc[k]||0;const add=issue=>issues.push({key:k||"(blank)",expected:x,actual:y,issue});if(!k){add("Blank identifier");continue;}if(x>1)add("Duplicate source ID");if(y>1)add("Duplicate output ID");if(y<x){add("Missing output record");missing+=x-y;}if(y>x){add("Unexpected or extra output record");extra+=y-x;}if(x===1&&y===1)verified++;}
  let prev=null,timeline_issues=m.steps.length?0:1,reported_fail=0;
- const dt=s=>/T.*(?:Z|[+-]\d\d:\d\d)$/.test(str(s))&&Number.isFinite(Date.parse(s))?Date.parse(s):null;
+ const dt=s=>{s=str(s);const m=s.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})$/);if(!m||!dateOK(m[1])||+m[2]>23||+m[3]>59||+m[4]>59)return null;const z=m[5];if(z!=="Z"&&(+z.slice(1,3)>23||+z.slice(4)>59))return null;const v=Date.parse(s);return Number.isFinite(v)?v:null;};
  const steps=m.steps.map(s=>{let st=dt(s.start),en=dt(s.end),problems=[],status=str(s.status||"unknown").toLowerCase();if(st===null||en===null)problems.push("Missing/invalid timezone-aware timestamp");else if(en<st)problems.push("End precedes start");if(st!==null&&prev!==null&&st<prev)problems.push("Overlapping or out-of-order step");if(en!==null)prev=en;if(["failed","error","partial","blocked"].includes(status))reported_fail++;else if(!["success","completed","passed","skipped"].includes(status))problems.push("Unknown step status");timeline_issues+=problems.length;return {name:str(s.name||"Unnamed"),status,start:str(s.start),end:str(s.end),seconds:st!==null&&en!==null&&en>=st?(en-st)/1000:null,message:str(s.message),problems};});
  let hashes={};for(const k of ["source","output"]){let actual=str(p[k+"_hash"]),declared=str(m[k+"_sha256"]);hashes[k]={actual,declared,status:!actual||!declared?"Not supplied":actual.toLowerCase()===declared.toLowerCase()?"Match":"Mismatch"};}
  const report=str(m.reported_status||"unknown").toLowerCase(),declared=m.processed_records,count_conflict=declared!=null&&(!Number.isInteger(declared)||declared!==b.length);return {run_name:str(m.name||"Untitled run"),reported_status:report,verdict:issues.length||timeline_issues||reported_fail||count_conflict||Object.values(hashes).some(x=>x.status==="Mismatch")||report!=="success"?"Mismatch":a.length?"Matched records":"No input records",source_rows:a.length,output_rows:b.length,verified,coverage:a.length?Math.round(verified/a.length*10000)/100:null,missing,extra,issues,steps,timeline_issues,declared_processed:declared,count_conflict,hashes,key,scope:"Unique ID reconciliation, declared timeline and supplied file hashes. Not proof of downstream posting or semantic correctness."};
 }
-function csv(rows,headers){const to=v=>{let s=str(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};return [headers.map(to).join(","),...rows.map(r=>headers.map(h=>to(r[h])).join(","))].join("\r\n");}
+function csv(rows,headers){const to=v=>{let s=str(v);if(/^[\t\r]/.test(s)||/^[=+\-@]/.test(s.trimStart())&&!/^[+-]?\d+(?:\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};return [headers.map(to).join(","),...rows.map(r=>headers.map(h=>to(r[h])).join(","))].join("\r\n");}
 G.DemoEngine={parseCSV,validate,simulate,evaluate,csv,diff};
 })(globalThis);
