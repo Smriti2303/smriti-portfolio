@@ -1,78 +1,30 @@
-<h1 align="center">🌐 Smriti Mahajan – Professional Portfolio</h1>
+# Smriti Mahajan | Interactive Software Portfolio
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Status-Live-success?style=for-the-badge&logo=github" alt="Live Badge" />
-  <img src="https://img.shields.io/badge/Responsive-Yes-brightgreen?style=for-the-badge&logo=html5" alt="Responsive Badge" />
-</p>
+[Open the live portfolio](https://smriti2303.github.io/smriti-portfolio/)
 
-<p align="center">
-  <b>Welcome to my digital space! 👩‍💻</b><br/>
-  This is a professional portfolio website showcasing my journey as a Computer Science Engineer, my projects, experience, achievements, and technical skills.
-</p>
+A responsive portfolio with project evidence, accessible transitions, searchable and filterable project cards, direct repository links and interactive browser demonstrations.
 
----
+## Featured demonstrations
 
-## 🔗 Live Portfolio
+| Project | Browser demo | Full source |
+| --- | --- | --- |
+| PolicyDesk | [Open](https://smriti2303.github.io/PolicyDesk/) | [Repository](https://github.com/Smriti2303/PolicyDesk) |
+| SheetGate | [Open](https://smriti2303.github.io/smriti-portfolio/demos/sheetgate/) | [Repository](https://github.com/Smriti2303/SheetGate) |
+| RuleShift | [Open](https://smriti2303.github.io/smriti-portfolio/demos/ruleshift/) | [Repository](https://github.com/Smriti2303/RuleShift) |
+| FlowWitness | [Open](https://smriti2303.github.io/smriti-portfolio/demos/flowwitness/) | [Repository](https://github.com/Smriti2303/FlowWitness) |
 
-🎯 **Visit now**: [https://smriti2303.github.io/smriti-portfolio](https://smriti2303.github.io/smriti-portfolio)
+The three new browser editions process synthetic or user-selected local CSV/TXT/JSON data in memory, without uploading it. They implement actual validation, rule replay and reconciliation, but are not exact substitutes for the original Python applications: there is no persistent database, no server-side file handling, no XLSX/PDF/DOCX ingestion, and numeric calculations use JavaScript floating point. Full application setup instructions and tests live in the individual repositories.
 
----
+The portfolio catalog also links to 19 clearly labeled interactive adaptations, simulations, evidence viewers or related exercises for older projects. These demonstrate the relevant concepts safely, rather than claiming that private databases, local models, or incomplete legacy backends are deployed. The original Fast-API repository is empty and links to a related exercise.
 
-## 🧑‍💼 About Me
+## Run locally
 
-- 🎓 **B.Tech CSE Student** @ UPES, Dehradun (2022–2026) | CGPA: 10  
-- ☁️ AWS Certified Cloud Practitioner  
-- 💻 Passionate about Full Stack Development, Cloud Computing & Scalable Systems  
-- 👩‍💼 Interned at BHEL | Developed Inventory Management System  
-- 🎯 Aim: Build impactful tech and solve real-world problems
+Serve this folder using Python: `python -m http.server 8000`, then open http://localhost:8000.
 
----
+Run deterministic calculation checks: `node tests/test_engines.cjs`.
 
-## 🛠️ Tech Stack & Skills
+Browser checks: install Playwright, run `python -m playwright install chromium` then `python tests/check_site.py`. CI performs the same checks on GitHub Actions.
 
-| Category | Tools & Technologies |
-|---------|----------------------|
-| **Languages** | Python, Java, JavaScript, C++, C |
-| **Frameworks** | Node.js, React, Angular, Spring Boot |
-| **Databases** | MySQL, MongoDB, Oracle |
-| **Tools** | Git, Canva, Streamlit |
-| **Domain Knowledge** | Cloud, AI, DSA, Digital Marketing |
+## Implementation
 
----
-
-## 🚀 Highlight Projects
-
-| Project | Description | Tech |
-|--------|-------------|------|
-| 🗺️ [Metro Navigation App](https://github.com/Smriti2303/Metro-Navigation-Application) | Metro routing & travel assistant using Streamlit | Python |
-| 🖥️ [IT Asset Management System](https://github.com/Smriti2303/IT-Asset-Management-system) | Secure Oracle-PHP system for asset tracking | PHP, Oracle |
-| 🛒 [E-Commerce Website](https://github.com/Smriti2303/E-commerce-project) | Full-stack e-com platform with product mgmt | Node.js, MongoDB |
-| 🏥 [Hospital Management System](https://github.com/Smriti2303/HealthcareHub) | Spring Boot system for patient records | Java, MySQL |
-| 🍴 [Restaurant Delivery Website](https://github.com/Smriti2303/Smiirestro) | Responsive food delivery site | Angular, Express.js |
-
----
-
-## 🏆 Achievements
-
-- 🧠 **ICMAS** – 3rd Position (Mental Math, International)
-- 🏅 **Limca Book Record Holder** – 200 questions in 2 mins
-- 🥇 **KSAT-1 National Champion**
-- 🎌 **Japanese Soroban** – 3rd Nationally
-- 🏛️ **USG Operations & Hospitality** – UPES MUN
-- 🌱 **Group Lead** – FETE Social Internship
-
----
-
-## 📫 Contact Me
-
-<a href="mailto:smritimahajan2301@gmail.com"><img src="https://img.shields.io/badge/Email-smritimahajan2301@gmail.com-red?style=for-the-badge&logo=gmail&logoColor=white" /></a>
-<br/>
-<a href="https://www.linkedin.com/in/smriti-mahajan-a22315256"><img src="https://img.shields.io/badge/LinkedIn-Smriti%20Mahajan-blue?style=for-the-badge&logo=linkedin" /></a>
-<br/>
-<a href="https://github.com/Smriti2303"><img src="https://img.shields.io/badge/GitHub-Smriti2303-black?style=for-the-badge&logo=github" /></a>
-
----
-
-> 🌟 _Thank you for visiting! I’m always open to opportunities, collaborations, and learning more._  
-> Feel free to explore, fork, or reach out 🚀
-
+Static HTML, CSS and JavaScript. GitHub Pages hosts the portfolio. No external analytics or backend service is required for the local demos. Existing project screenshots link to their public source repositories. Motion respects reduced-motion preferences.

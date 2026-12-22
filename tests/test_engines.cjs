@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+require('../demos/engine.js');
+const E=DemoEngine;
+require('../demos/sheetgate/sample.js');
+const sheet=E.validate(DEMO_SAMPLE);
+assert.deepEqual([sheet.total,sheet.accepted,sheet.rejected],[32,25,7]);
+assert.equal(E.parseCSV('ID,Name\r\n1,"a,b"\r\n').rows[0].Name,'a,b');
+assert.throws(()=>E.parseCSV('ID,ID\n1,2'));
+assert.throws(()=>E.parseCSV('ID\n"unfinished'));
+require('../demos/ruleshift/sample.js');
+let rule=E.simulate(DEMO_SAMPLE);
+assert.deepEqual([rule.total,rule.changed,rule.unchanged,rule.unverified],[16,7,8,1]);
+require('../demos/flowwitness/sample.js');
+const flow=E.evaluate(DEMO_SAMPLE.mismatch);
+assert.deepEqual([flow.source_rows,flow.output_rows,flow.verified,flow.issues.length],[30,29,27,4]);
+const healthy=E.evaluate(DEMO_SAMPLE.healthy);
+assert.equal(healthy.issues.length,0);
+console.log('Browser engine assertions passed.');
