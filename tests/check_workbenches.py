@@ -21,8 +21,11 @@ with sync_playwright() as p:
         page.goto(base+'?project='+slug)
         page.locator('#workbench .lab-panel').first.wait_for()
         page.screenshot(path=str(out/(slug+'.jpg')),type='jpeg',quality=76,full_page=True,animations='disabled')
+        if slug in ('shop','restaurant'):
+            page.locator('.product-photo').first.wait_for()
+            assert page.locator('.product-photo').count()>=6
         if slug=='assets':
-            click('apply');has('rows','Team B')
+            click('apply');has('rows','Team B');has('activity','Allocate')
             page.locator('#action').select_option('Release');click('apply');has('status','updated')
         elif slug in ('pdf','offline','tender','ollama'):
             page.locator('#doc').fill('test phrase\nother');page.locator('#query').fill('test');click('searchDocs');has('evidence','Line 1')
@@ -62,6 +65,10 @@ with sync_playwright() as p:
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(slug,width)
         page.set_viewport_size({'width':1280,'height':900})
         print('PASS',slug,flush=True)
+    for flagship in ('sheetgate','ruleshift','flowwitness'):
+        page.goto(base.replace('lab/',flagship+'/'))
+        page.locator('.kpi-num').first.wait_for()
+        page.screenshot(path=str(out/(flagship+'.jpg')), type='jpeg',quality=76,full_page=True,animations='disabled')
     assert not errors,errors
     browser.close()
 server.shutdown()

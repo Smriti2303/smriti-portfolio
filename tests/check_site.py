@@ -19,6 +19,14 @@ with sync_playwright() as p:
     assert len(set(links))==23,links
     assert page.locator('#featured .project-card').count()==8
     assert page.locator('#disciplines .discipline').count()==7
+    assert page.locator('#matrix tbody tr').count()==23
+    assert page.locator('#compareGrid .compare-card').count()==3
+    page.locator('[data-compare="HealthcareHub"]').check()
+    assert page.locator('#compareGrid .compare-card').count()==4
+    assert page.locator('[data-compare="Docker"]').is_disabled()
+    page.locator('#clearCompare').click()
+    assert page.locator('#compareGrid .compare-card').count()==0
+
     page.locator('[data-jump="Computer vision"]').click()
     assert page.locator('#library .project-card').count()==1
     assert 'Computer Vision' in page.locator('#library').inner_text()
