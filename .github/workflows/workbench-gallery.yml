@@ -7,6 +7,7 @@ on:
       - 'demos/lab/*.css'
       - 'demos/lab/index.html'
       - 'tests/check_workbenches.py'
+      - 'tests/capture_motion.py'
 permissions:
   contents: write
 concurrency:
@@ -23,6 +24,7 @@ jobs:
       - run: pip install playwright pillow
       - run: python -m playwright install --with-deps chromium
       - run: python tests/check_workbenches.py
+      - run: python tests/capture_motion.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
