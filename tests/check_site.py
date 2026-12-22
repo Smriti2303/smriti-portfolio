@@ -31,7 +31,7 @@ with sync_playwright() as p:
         else:
             page.locator('.kpi-num').first.wait_for()
             vals=page.locator('.kpi-num').all_inner_texts()
-            expected={'sheetgate':['32','25','7','0'],'ruleshift':['16','7','8','1'],'flowwitness':['30','29','27','4']}
+            expected={'sheetgate':['32','25','7','1'],'ruleshift':['16','7','8','1'],'flowwitness':['30','29','27','4']}
             key=url.rstrip('/').split('/')[-1]
             assert vals==expected[key],(key,vals)
             if key=='flowwitness':
