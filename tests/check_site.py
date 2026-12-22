@@ -88,7 +88,37 @@ with sync_playwright() as p:
     assert page.locator('#manifestText').input_value()==manifest
     page.goto(base+'demos/lab/?project=invalid')
     assert 'Project not found' in page.locator('#title').inner_text()
+    page.set_viewport_size({'width':1440,'height':1000})
+    assert page.goto(base+'collaborate.html').ok
+    assert page.locator('.scope-card').count()==6
+    assert page.locator('.case-card').count()==4
+    page.locator('[data-scope="Data validation / reporting"]').click()
+    assert page.locator('#scope').input_value()=='Data validation / reporting'
+    page.locator('#goal').fill('Validate a redacted sample spreadsheet')
+    page.locator('#inputs').fill('Fictional CSV, agreed rules')
+    page.locator('#deliverables').fill('Exception report, reproducible script and handover')
+    page.get_by_role('button',name='Build project brief').click()
+    assert page.locator('#briefResult').is_visible()
+    assert page.locator('#projectBrief').is_hidden()
+    brief=page.locator('#briefOutput').input_value()
+    assert 'Data validation / reporting' in brief and 'Validate a redacted sample spreadsheet' in brief
+    assert 'pricing' in brief
+    with page.expect_download() as download:
+        page.locator('#downloadBrief').click()
+    assert download.value.suggested_filename=='Smriti_Mahajan_Project_Brief.txt'
+    assert Path(download.value.path()).read_text(encoding='utf-8')==brief
+    page.locator('#editBrief').click()
+    assert page.locator('#projectBrief').is_visible() and page.locator('#briefResult').is_hidden()
+    assert page.locator('#goal').input_value()=='Validate a redacted sample spreadsheet'
+    for width in (320,390,768,1024,1440):
+        page.set_viewport_size({'width':width,'height':844})
+        for url in (base,base+'collaborate.html'):
+            assert page.goto(url).ok,url
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(width,url)
+    page.goto(base)
+    assert page.locator('.proof-card').count()==3
+    assert page.locator('a[href="collaborate.html"]').count()>=2
     assert not errors,errors
     browser.close()
 server.shutdown()
-print('23 catalog links, local browser demos, controls and responsive layout passed.')
+print('23 catalog links, local browser demos, controls, project brief generator and responsive layout passed.')

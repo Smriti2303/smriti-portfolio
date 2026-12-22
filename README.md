@@ -1,6 +1,6 @@
 # Smriti Mahajan | Interactive Software Portfolio
 
-[Open the live portfolio](https://smriti2303.github.io/smriti-portfolio/)
+[Open the live portfolio](https://smriti2303.github.io/smriti-portfolio/) · [Project collaboration and case studies](https://smriti2303.github.io/smriti-portfolio/collaborate.html)
 
 A responsive portfolio with project evidence, accessible transitions, searchable and filterable project cards, direct repository links and interactive browser demonstrations.
 
@@ -28,3 +28,7 @@ Browser checks: install Playwright, run `python -m playwright install chromium` 
 ## Implementation
 
 Static HTML, CSS and JavaScript. GitHub Pages hosts the portfolio. No external analytics or backend service is required for the local demos. Existing project screenshots link to their public source repositories. Motion respects reduced-motion preferences.
+
+## Project collaboration
+
+The collaboration page documents example engagement scopes, evidence-based fictional case studies, acceptance boundaries and a local-only project brief builder. It never submits or stores inquiry information: participants copy or download a brief and share it through an agreed professional channel. The new browser tests verify scope selection, brief export, edit behavior and responsive page widths.

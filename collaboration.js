@@ -1,0 +1,11 @@
+'use strict';
+const form=document.getElementById('projectBrief');
+const result=document.getElementById('briefResult'), output=document.getElementById('briefOutput'), status=document.getElementById('briefStatus');
+const field=id=>document.getElementById(id);
+const clean=id=>field(id).value.trim();
+function buildBrief(){return ['PROJECT BRIEF — Smriti Mahajan','Project type: '+clean('scope'),'Business goal: '+clean('goal'),'Available inputs / constraints: '+(clean('inputs')||'To be discussed'),'Expected deliverables: '+(clean('deliverables')||'To be agreed'),'Preferred timeline: '+clean('timeline'),'','Next step: confirm scope, feasibility, acceptance criteria, availability and pricing. Do not share confidential data in an initial inquiry.'].join('\n\n');}
+for(const button of document.querySelectorAll('.scope-pick')){button.addEventListener('click',()=>{form.hidden=false;result.hidden=true;field('scope').value=button.dataset.scope;status.textContent='Selected: '+button.dataset.scope;field('brief').scrollIntoView({block:'start'});field('goal').focus({preventScroll:true});});}
+form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;if(!clean('goal')){status.textContent='Describe the business goal before building the brief.';field('goal').focus();return;}output.value=buildBrief();form.hidden=true;result.hidden=false;status.textContent='Brief ready. Copy or download it to share manually.';field('copyBrief').focus();});
+field('editBrief').addEventListener('click',()=>{result.hidden=true;form.hidden=false;status.textContent='Edit the details, then build an updated brief.';field('goal').focus();});
+field('copyBrief').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='Brief copied to the clipboard.';}catch{output.focus();output.select();status.textContent='Brief selected. Use your device’s copy command.';}});
+field('downloadBrief').addEventListener('click',()=>{const link=document.createElement('a');const url=URL.createObjectURL(new Blob([output.value],{type:'text/plain;charset=utf-8'}));link.href=url;link.download='Smriti_Mahajan_Project_Brief.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Brief downloaded. It has not been submitted.';});
