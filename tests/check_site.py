@@ -36,47 +36,6 @@ with sync_playwright() as p:
         if '/lab/' in url:
             assert page.locator('#workbench .lab-panel').count()>0,url
             assert page.locator('#title').inner_text(),url
-            key=url.split('project=')[-1]
-            def click(id):
-                page.locator('#'+id).click()
-            def contains(id,value):
-                assert value in page.locator('#'+id).inner_text(),(key,id,value)
-            if key=='assets':
-                click('allocate'); contains('status','allocation completed')
-                click('release'); contains('status','released')
-                click('log'); contains('issues','Open')
-            elif key in ('pdf','offline','tender','ollama'):
-                click('searchDocs'); contains('status','1 passage(s)')
-            elif key in ('shop','restaurant'):
-                page.locator('[data-add]').first.click()
-                click('checkout'); contains('result','1 item(s)')
-            elif key=='health':
-                click('book'); contains('result','reserved in this tab')
-            elif key=='metro':
-                click('route'); contains('result','Park'); contains('result','4 stops')
-            elif key in ('devops','fastapi'):
-                page.locator('#route').select_option('/items/{item_id}')
-                click('send'); contains('result','42')
-            elif key=='yaml':
-                page.locator('#gpa').fill('3.9')
-                click('run'); contains('status','1 matching')
-            elif key=='space':
-                page.locator('#planet').fill('Earth')
-                contains('status','1 records'); contains('planets','Earth')
-            elif key=='trends':
-                click('theme'); assert page.locator('#trends.light-trends').count()==1
-            elif key=='tests':
-                click('execute'); contains('status','5/5')
-            elif key=='docker':
-                click('next'); contains('status','Image built')
-            elif key=='bakery':
-                click('order'); click('process'); contains('inventory','Available stock: 4')
-            elif key=='dsa':
-                click('solve'); contains('result','lEOtcede')
-            elif key=='vision':
-                page.locator('#view').select_option('Original sample image')
-                click('display'); contains('status','Original sample image')
-                assert 'my_test_image.jpg' in page.locator('#visionImage').get_attribute('src')
             page.locator('#reset').click()
             assert page.locator('#workbench .lab-panel').count()>0,url
         else:

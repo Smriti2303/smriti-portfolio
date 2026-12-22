@@ -12,10 +12,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests/test_engines.cjs
+      - run: node tests/test_engines.cjs && node --test demos/lab/test.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright
+      - run: pip install playwright pillow
       - run: python -m playwright install --with-deps chromium
       - run: python tests/check_site.py
+      - run: python tests/check_workbenches.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: workbench-screenshots
+          path: demos/lab/screenshots/
