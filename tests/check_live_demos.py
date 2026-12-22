@@ -60,13 +60,25 @@ def check(page,slug):
  assert L('source').get_attribute('href').startswith('https://github.com/Smriti2303/')
  if slug=='assets':
   click('apply');has('rows','Team B');has('activity','Allocate');L('action').select_option('Release');click('apply');has('status','updated');export(L('export'));export(L('exportLog'))
+  if L('assetImport').count():
+   payload={'name':'assets.csv','mimeType':'text/csv','buffer':b'ID,Type,Team,Status\nIT-201,Laptop,Team C,Allocated\n'}
+   L('assetImport').set_input_files(payload)
+   page.wait_for_function("document.getElementById('importFeedback').textContent.includes('1 valid assets imported')")
+   has('rows','IT-201');L('assetImport').set_input_files(payload)
+   page.wait_for_function("document.getElementById('importFeedback').textContent.includes('Import rejected')")
+   assert page.locator('[data-asset="IT-201"]').count()==1;export(L('template'))
  elif slug in ('pdf','offline','tender','ollama'):
   L('doc').fill('test phrase\nother');L('query').fill('test');click('searchDocs');has('evidence','Line 1');export(L('export'))
   L('query').fill('nonexistentxyz');click('searchDocs');has('evidence','No matching evidence')
  elif slug in ('shop','restaurant'):
   assert page.locator('.product-photo').count()>=6
   page.locator('[data-add]').first.click();page.locator('[data-inc]').first.click();page.locator('[data-dec]').first.click()
+  if L('discount').count():
+   L('discount').fill('101');assert L('checkout').is_disabled()
+   L('discount').fill('10');assert L('checkout').is_enabled()
   click('checkout');has('receipt','Sample total');export(L('export'))
+  if L('receiptHistory').count():
+   has('receiptHistory','001');export(L('exportOrders'))
  elif slug=='health':
   click('book');has('bookings','General consultation');click('book');has('status','available');export(L('export'));page.locator('[data-cancel]').first.click();assert page.locator('[data-cancel]').count()==0
  elif slug=='metro':
@@ -83,6 +95,9 @@ def check(page,slug):
   click('execute');has('status','5/5');L('expected').fill('999');click('add');has('status','5/6');export(L('export'))
  elif slug=='docker':
   click('build');click('start');has('lifecycle','Running');click('stop');has('lifecycle','Stopped');export(L('export'))
+  L('port').fill('70000');has('config','Invalid port')
+  if L('build').is_disabled():assert L('start').is_disabled() and L('export').is_disabled()
+  L('port').fill('8080');click('build');has('lifecycle','Built')
  elif slug=='bakery':
   click('order');click('process');has('inventory','4');L('qty').fill('100');click('order');click('process');has('orders','Rejected');export(L('export'))
  elif slug=='dsa':
